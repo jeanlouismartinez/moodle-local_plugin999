@@ -4,7 +4,7 @@ Plugin local pour Moodle 5.3. Il lève la limite de 100 caractères qui s'appliq
 
 Les intitulés officiels de nombreuses certifications (blocs de compétences du RNCP, diplômes d'État…) dépassent 100 caractères. Sans ce plugin, il faut les abréger ou les reporter dans la description.
 
-- Version : 1.3.0 (bêta)
+- Version : 1.4.0 (bêta)
 - Moodle requis : 5.3
 - Bases de données : MySQL / MariaDB et PostgreSQL
 - Licence : GNU GPL v3 ou ultérieure
@@ -45,6 +45,24 @@ Le réglage « Lever la limite des formulaires et de l'import CSV » (désactiv�
 - Désactiver le réglage rétablit aussitôt les trois fichiers. Désinstaller le plugin le fait aussi.
 - Le numéro d'identification garde sa limite de 100 caractères.
 
+### 3. Il répare les intitulés déjà coupés
+
+Élargir ne rend pas la suite d'un nom déjà coupé. Quand le nom court finit par « ... » et que la description commence par le même texte, en entier, le plugin remet le nom complet :
+
+- dès qu'une compétence ou un référentiel est créé ou modifié, import CSV compris ;
+- toutes les heures pour le reste, y compris les anciens imports.
+
+Il ne devine jamais : si la description ne prolonge pas exactement le nom coupé, rien n'est changé. S'il y a un doute (plusieurs phrases, deux-points, titre en gras suivi d'un texte, texte sur plusieurs lignes, nom de 100 caractères juste sans points de suspension), le texte est seulement proposé, et une personne le valide. Un texte de plus de 999 caractères n'est pas coupé : il est signalé, et reste entier dans la description.
+
+La page *Administration du site > Plugins > Plugins locaux > Intitulés coupés* montre ce qui reste :
+
+- **À vérifier.** « Utiliser ce texte » valide le texte proposé. Quand un référentiel est choisi, un bouton les valide tous.
+- **Déjà entier.** Certains intitulés officiels finissent vraiment par « … » : ce bouton le dit, et ils ne sont plus signalés à compléter.
+- **Compléter avec un fichier.** Quand le texte entier n'est pas dans Moodle, choisir le référentiel et déposer un fichier CSV avec deux colonnes, `code` (numéro d'identification) et `intitulé complet`. Le fichier d'import d'un référentiel Moodle convient aussi. Enregistrer le fichier en « CSV UTF-8 ». Un tableau montre ce qui sera changé avant toute écriture. Seul un nom coupé est changé, et seulement par un texte qui en est la suite.
+- **Réparés.** L'ancien nom est gardé. « Remettre l'ancien » le rétablit, et il n'est alors plus réparé tout seul.
+
+Le réglage « Réparer les intitulés coupés » est activé par défaut.
+
 ## Installation
 
 1. Copier le contenu de ce dépôt dans le dossier `public/local/plugin999` de Moodle.
@@ -67,7 +85,7 @@ Le réglage « Lever la limite des formulaires et de l'import CSV » (désactiv�
 Depuis la racine de Moodle :
 
 ```
-php public/local/plugin999/cli/widen.php                   # élargit et applique le réglage tout de suite
+php public/local/plugin999/cli/widen.php                   # élargit, applique le réglage et répare les intitulés tout de suite
 php public/local/plugin999/cli/widen.php --check           # contrôle sans rien modifier
 php public/local/plugin999/cli/widen.php --restore-forms   # désactive le réglage et rétablit les trois fichiers
 ```
@@ -89,6 +107,7 @@ Ce plugin remplace `local_plugin500`. Pour passer de l'un à l'autre :
 
 ## Limites connues
 
+- Un nom en plusieurs langues (balises multilang) qui a été coupé est signalé, mais se corrige à la main dans le formulaire de la compétence.
 - Plusieurs écrans de Moodle affichent le nom court en entier : un nom de 999 caractères y prend beaucoup de place.
 - Une copie de référentiel dont le nom dépasse 999 caractères (nom d'origine de plus de 991 caractères) doit être raccourcie avant de pouvoir être enregistrée depuis le formulaire.
 - Un export vers un Moodle sans ce plugin échouera ou coupera les noms de plus de 100 caractères.
@@ -96,4 +115,4 @@ Ce plugin remplace `local_plugin500`. Pour passer de l'un à l'autre :
 
 ## Données personnelles
 
-Le plugin ne conserve aucune donnée personnelle.
+Le plugin ne conserve aucune donnée personnelle : seulement les noms de compétences et de référentiels qu'il a réparés, avec la date.

@@ -28,6 +28,7 @@ require(__DIR__ . '/../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
 
 use local_plugin999\local\form_patcher;
+use local_plugin999\local\repairer;
 use local_plugin999\local\widener;
 
 [$options, $unrecognised] = cli_get_params(
@@ -61,6 +62,11 @@ if (form_patcher::enabled()) {
     $report = array_merge($report, form_patcher::run((bool) $options['check']));
 } else {
     cli_writeln(get_string('formsoff', 'local_plugin999'));
+}
+if (repairer::enabled()) {
+    // The API of Moodle asks who changes a competency.
+    \core\session\manager::set_user(get_admin());
+    $report = array_merge($report, repairer::report(repairer::run((bool) $options['check'])));
 }
 foreach ($report as $row) {
     cli_writeln(widener::line($row));

@@ -25,11 +25,12 @@
 namespace local_plugin999\task;
 
 use local_plugin999\local\form_patcher;
+use local_plugin999\local\repairer;
 use local_plugin999\local\widener;
 
 /**
  * Checks the columns and widens them again if a Moodle upgrade or a restore narrowed them; when the setting is on,
- * does the same for the limit written in the forms.
+ * does the same for the limit written in the forms. Then repairs the names that were cut.
  *
  * @package    local_plugin999
  * @copyright  2026 Jean-Louis Martinez <jeanlouis@martinez.pro>
@@ -51,7 +52,9 @@ class widen_columns extends \core\task\scheduled_task {
     public function execute(): void {
         $columns = widener::run();
         $files = form_patcher::enabled() ? form_patcher::run() : [];
-        foreach (array_merge($columns, $files) as $row) {
+        // The names come last: the columns must be able to hold them.
+        $names = repairer::enabled() ? repairer::report(repairer::run()) : [];
+        foreach (array_merge($columns, $files, $names) as $row) {
             mtrace(widener::line($row));
         }
         // A column that could not be widened fails the task, so that it is tried again and the administrators are told.
